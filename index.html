@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Bootcamp AWS — Guia de Estudos v6 (PT-BR)</title>
+<style>
+:root{--bg:#0b1020;--card:#121933;--muted:#9bb0ff;--text:#eaf0ff;--accent:#7cf5ff;--ok:#00d68f;--warn:#ffd166;--err:#ef476f}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(1200px 600px at 60% -10%, #1a224a 0, #0b1020 50%);color:var(--text)}
+header{position:sticky;top:0;z-index:20;background:rgba(11,16,32,.7);backdrop-filter:blur(8px);border-bottom:1px solid rgba(155,176,255,.15)}
+.wrap{max-width:1160px;margin:0 auto;padding:14px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--muted));color:#071225;font-weight:800}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+nav button{background:transparent;border:1px solid rgba(124,245,255,.35);color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer}
+nav button:hover{border-color:var(--accent);transform:translateY(-1px)}
+main{padding:24px 0 80px}
+.grid{display:grid;gap:18px}
+@media(min-width:980px){.grid{grid-template-columns:1.2fr .8fr}}
+.card{background:linear-gradient(180deg,rgba(18,25,51,.9),rgba(18,25,51,.6));border:1px solid rgba(155,176,255,.15);border-radius:16px;padding:18px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+h1{margin:6px 0 10px;font-size:26px}h2{color:var(--muted);margin:0 0 8px;font-size:20px}
+.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(124,245,255,.25);border-radius:999px;padding:5px 10px;font-size:12px}
+.btn{background:linear-gradient(135deg,var(--accent),var(--muted));border:0;color:#071225;font-weight:700;padding:10px 12px;border-radius:10px;cursor:pointer}
+.btn.alt{background:transparent;border:1px solid rgba(124,245,255,.35);color:var(--text)}
+.code{font-family:ui-monospace,Consolas,Menlo,monospace;background:#0a1433;border:1px solid rgba(155,176,255,.2);padding:10px;border-radius:10px;overflow:auto;white-space:pre-wrap}
+ul.clean{margin:0;padding-left:18px}
+.hide{display:none}
+.quiz-item{margin:10px 0;padding:10px;border-radius:10px;border:1px solid rgba(155,176,255,.15)}
+small.muted{color:#bfc8ff}
+.score{margin-top:10px}
+hr.sep{border:0;border-top:1px solid rgba(155,176,255,.15);margin:12px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">AWS</div>
+      <div>
+        <div><strong>Bootcamp AWS — Guia de Estudos v6</strong></div>
+        <small class="muted">Santander Code Girls • Conteúdo em PT-BR • Foco CLF-C02</small>
+      </div>
+    </div>
+    <nav id="menu"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="content" class="grid"></section>
+</main>
+
+<footer class="wrap">
+  <small class="muted">© 2025 • Feito para estudo por Emily. Este material é didático e não substitui a documentação oficial.</small>
+</footer>
+
+<script>
+/* ========= DATA ========= */
+// 11 módulos (os da sua trilha)
+const MODS = [
+  {id:"intro",  titulo:"Introdução à AWS e Conceitos Básicos",
+   texto:[
+    "<b>Objetivo:</b> entender nuvem, modelos de serviço e a base da prova CLF-C02.",
+    "<b>Computação em Nuvem:</b> recursos sob demanda, escala elástica, medição de uso.",
+    "<b>Modelos:</b> IaaS (EC2/VPC), PaaS (Elastic Beanstalk), SaaS (WorkMail).",
+    "<b>Implantação:</b> pública (AWS), privada e híbrida.",
+    "<b>Infra global:</b> Regiões, Zonas de Disponibilidade (AZs), Edge Locations (CloudFront).",
+    "<b>Responsabilidade Compartilhada:</b> AWS protege a <i>nuvem</i>; você protege <i>o que está na nuvem</i> (dados, senhas, criptografia).",
+    "<b>Como cai:</b> identificar modelo de serviço, escolher região, responsabilidade de quem."
+   ],
+   quiz:[
+    {q:"Quem é responsável por proteger dados e configurações na AWS?", a:["A AWS","O cliente","Somente o provedor local","Ninguém"], c:1, e:"Modelo de responsabilidade compartilhada."},
+    {q:"Edge Locations são usadas por qual serviço?", a:["CloudFront","RDS","EBS","EFS"], c:0, e:"CloudFront usa edge para cache global."},
+    {q:"Exemplo de PaaS na AWS:", a:["EC2","Elastic Beanstalk","S3","IAM"], c:1, e:"Elastic Beanstalk é PaaS."}
+   ]},
+
+  {id:"ec2", titulo:"Computação na Nuvem com EC2",
+   texto:[
+    "<b>EC2:</b> instâncias (VMs) sob demanda.",
+    "<b>Tipos:</b> General, Compute-Optimized, Memory-Optimized, Storage/GPU.",
+    "<b>Escalabilidade:</b> ELB (balanceamento) + Auto Scaling (aumenta/reduz instâncias).",
+    "<b>AMIs:</b> imagens para padronizar servidores.",
+    "<b>Como cai:</b> escolher tipo de instância, custo por tempo, alta disponibilidade."
+   ],
+   quiz:[
+    {q:"Qual componente distribui tráfego entre instâncias?", a:["Auto Scaling","CloudFront","ELB","VPC"], c:2, e:"ELB = Elastic Load Balancer."},
+    {q:"Auto Scaling faz…", a:["backup automático","escala horizontal","criptografia","DNS"], c:1, e:"Adiciona/remove instâncias por métricas."},
+    {q:"AMIs servem para…", a:["API de mensageria","Imagem base de instância","Cache global","Logs"], c:1, e:"Modelo padronizado de SO/config."}
+   ]},
+
+  {id:"create", titulo:"Criando Recursos na AWS",
+   texto:[
+    "<b>Console</b> (GUI), <b>CLI</b> (linha de comando) e <b>SDKs</b> (código).",
+    "<b>CloudFormation (CFN):</b> IaC para criar/atualizar stacks a partir de templates YAML/JSON.",
+    "<b>Elastic Beanstalk:</b> PaaS que provisiona infra automaticamente para sua aplicação.",
+    "<b>CloudShell:</b> terminal gerenciado no navegador.",
+    "<b>Como cai:</b> diferença entre Console/CLI/SDKs, CFN como IaC."
+   ],
+   quiz:[
+    {q:"Ferramenta de IaC da AWS:", a:["CloudFormation","CloudShell","CloudWatch","CloudTrail"], c:0, e:"CFN cria recursos como código."},
+    {q:"Para automatizar deploy de um app sem gerenciar infra:", a:["EC2 puro","Elastic Beanstalk","S3","EBS"], c:1, e:"Beanstalk = PaaS."},
+    {q:"Para scripts de automação no terminal do browser:", a:["CloudTrail","CloudShell","KMS","WAF"], c:1, e:"CloudShell."}
+   ]},
+
+  {id:"net", titulo:"Redes na AWS",
+   texto:[
+    "<b>VPC:</b> rede virtual isolada; subnets públicas/privadas.",
+    "<b>Internet Gateway:</b> saída para internet; <b>NAT</b> dá saída a privadas.",
+    "<b>Route Tables:</b> definem rotas; <b>VPC Peering/VPN</b> conectam redes.",
+    "<b>Segurança:</b> <b>Security Groups</b> (estadoful) x <b>NACLs</b> (stateless).",
+    "<b>CloudFront:</b> CDN para baixa latência.",
+    "<b>Como cai:</b> SG vs NACL, subnets, quando usar CloudFront."
+   ],
+   quiz:[
+    {q:"Security Group é…", a:["stateless","stateful","somente saída","apenas DNS"], c:1, e:"SG é stateful; NACL é stateless."},
+    {q:"Para dar internet à subnet privada:", a:["IGW direto","NAT + rota","ELB","ACL"], c:1, e:"Privadas usam NAT para saída."},
+    {q:"Para reduzir latência global de objetos S3:", a:["SQS","CloudFront","VPN","Direct Connect"], c:1, e:"CDN com edge locations."}
+   ]},
+
+  {id:"db", titulo:"Banco de Dados na AWS",
+   texto:[
+    "<b>RDS:</b> banco relacional gerenciado (MySQL, PostgreSQL…).",
+    "<b>Aurora:</b> relacional compatível com MySQL/Postgres otimizado para AWS.",
+    "<b>DynamoDB:</b> NoSQL chave-valor/documento, latência de milissegundos.",
+    "<b>Redshift:</b> data warehouse analítico.",
+    "<b>ElastiCache:</b> Redis/Memcached em memória.",
+    "<b>Como cai:</b> escolher entre RDS x DynamoDB; snapshots/backup; read replicas."
+   ],
+   quiz:[
+    {q:"NoSQL totalmente gerenciado:", a:["RDS","DynamoDB","Redshift","Neptune"], c:1, e:"DynamoDB."},
+    {q:"Para análises em larga escala (DW):", a:["ElastiCache","Redshift","RDS","DynamoDB"], c:1, e:"Redshift."},
+    {q:"Backup típico no RDS:", a:["Snapshots/automáticos","S3 Glacier","EBS somente","Não há"], c:0, e:"RDS oferece snapshots + retenção."}
+   ]},
+
+  {id:"storage", titulo:"Serviços de Armazenamento e CDN",
+   texto:[
+    "<b>S3</b> (objetos), <b>EBS</b> (blocos p/ EC2), <b>EFS</b> (filesystem em rede).",
+    "<b>Classes S3:</b> Standard, Standard-IA, Intelligent-Tiering, Glacier.",
+    "<b>CloudFront:</b> CDN na borda; integra com S3/ALB.",
+    "<b>Como cai:</b> escolher entre S3/EBS/EFS; classe S3 correta; quando usar CloudFront."
+   ],
+   quiz:[
+    {q:"Armazenamento de objetos:", a:["S3","EBS","EFS","FSx"], c:0, e:"S3."},
+    {q:"Classe S3 para arquivos raramente acessados:", a:["Standard","Standard-IA","EFS","EBS"], c:1, e:"IA = infrequent access."},
+    {q:"Entregar conteúdo global com cache:", a:["Direct Connect","CloudFront","Glue","Batch"], c:1, e:"CDN CloudFront."}
+   ]},
+
+  {id:"adv", titulo:"Serviços Intermediários e Avançados",
+   texto:[
+    "<b>Lambda:</b> execute código sem servidor (paga por invocação e duração).",
+    "<b>Step Functions:</b> orquestração de fluxos (estados Task/Choice/Succeed).",
+    "<b>SQS:</b> filas (desacoplamento); <b>SNS:</b> pub/sub notificações.",
+    "<b>EventBridge:</b> barramento de eventos.",
+    "<b>Como cai:</b> Lambda vs EC2; SNS vs SQS; Step Functions para automação."
+   ],
+   quiz:[
+    {q:"Paga por uso (invocação + duração):", a:["EC2","Lambda","RDS","EKS"], c:1, e:"Lambda é serverless."},
+    {q:"Pub/Sub de notificações:", a:["SQS","SNS","S3","Kinesis"], c:1, e:"SNS."},
+    {q:"Orquestrar tarefas e decisões:", a:["ECS","Step Functions","CloudTrail","Config"], c:1, e:"Step Functions."}
+   ]},
+
+  {id:"govern", titulo:"Gerenciamento e Governança na AWS",
+   texto:[
+    "<b>CloudWatch:</b> métricas/logs/alarmes. <b>CloudTrail:</b> auditoria de APIs.",
+    "<b>AWS Config:</b> conformidade e mudanças de configuração.",
+    "<b>Trusted Advisor:</b> recomendações (custo, segurança, performance).",
+    "<b>Cost Explorer</b> e <b>Budgets:</b> acompanhamento e alertas.",
+    "<b>Como cai:</b> diferenciar CloudWatch vs CloudTrail; controle de custos."
+   ],
+   quiz:[
+    {q:"Serviço de auditoria de chamadas API:", a:["CloudTrail","CloudWatch","X-Ray","Athena"], c:0, e:"CloudTrail."},
+    {q:"Métricas e alarmes:", a:["CloudTrail","CloudWatch","Inspector","Macie"], c:1, e:"CloudWatch."},
+    {q:"Recomendações de boas práticas:", a:["Trusted Advisor","Shield","WAF","GuardDuty"], c:0, e:"Trusted Advisor."}
+   ]},
+
+  {id:"sec", titulo:"Segurança na AWS",
+   texto:[
+    "<b>IAM:</b> usuários, grupos, <b>roles</b>, políticas JSON (Allow/Deny).",
+    "<b>MFA</b>, <b>KMS</b> (chaves), <b>Secrets Manager</b> (segredos).",
+    "<b>Shield</b> (DDoS), <b>WAF</b> (regras OWASP), <b>GuardDuty</b> (ameaças).",
+    "<b>Como cai:</b> least privilege; quando usar KMS, WAF, Shield."
+   ],
+   quiz:[
+    {q:"Quem define 'quem pode fazer o quê'?", a:["VPC","IAM Policy","NACL","Route 53"], c:1, e:"Policies IAM."},
+    {q:"Proteção contra DDoS:", a:["Shield","WAF","Config","Inspector"], c:0, e:"AWS Shield."},
+    {q:"Gerenciar chaves de criptografia:", a:["KMS","CloudHSM","Secrets Manager","S3"], c:0, e:"KMS."}
+   ]},
+
+  {id:"dev", titulo:"Desenvolvimento e Ferramenta",
+   texto:[
+    "<b>SDKs</b> (Python, Java, JS) para integrar apps.",
+    "<b>Cloud9:</b> IDE no navegador.",
+    "<b>CodeCommit, CodeBuild, CodeDeploy, CodePipeline:</b> esteira CI/CD.",
+    "<b>Como cai:</b> identificar componentes da pipeline e quando usar Cloud9/SDKs."
+   ],
+   quiz:[
+    {q:"Repositório Git gerenciado pela AWS:", a:["CodeBuild","CodeCommit","CodeDeploy","CodePipeline"], c:1, e:"CodeCommit."},
+    {q:"Serviço para compilar/testar:", a:["CodeCommit","CodeBuild","CodeDeploy","ECR"], c:1, e:"CodeBuild."},
+    {q:"Orquestra a esteira CI/CD:", a:["CodePipeline","CloudTrail","EMR","Glue"], c:0, e:"CodePipeline."}
+   ]},
+
+  {id:"devops", titulo:"Automação e DevOps na AWS",
+   texto:[
+    "<b>CloudFormation</b> para IaC; <b>CodePipeline</b> para CI/CD.",
+    "<b>Elastic Beanstalk</b> para PaaS; <b>OpsWorks</b> (Chef/Puppet).",
+    "<b>EventBridge/CloudWatch Events</b> para automações por evento.",
+    "<b>Como cai:</b> IaC vs deploy, gatilhos de pipeline, automações por evento."
+   ],
+   quiz:[
+    {q:"Ferramenta de IaC:", a:["CodePipeline","CloudFormation","Beanstalk","Config"], c:1, e:"CloudFormation."},
+    {q:"Gatilhos por eventos de serviços:", a:["EventBridge","SQS","EKS","Athena"], c:0, e:"EventBridge."},
+    {q:"PaaS para deploy simplificado:", a:["EC2","Elastic Beanstalk","EBS","ECS"], c:1, e:"Beanstalk."}
+   ]},
+];
+
+// Banco do simulado final (≥ 38). O exame gera 30 aleatórias.
+const BANK = [
+  // Fundamentos/Global
+  {q:'Edge Locations são usadas principalmente por…',a:['CloudFront','RDS','EBS','IAM'],c:0,e:'CDN para cache na borda.'},
+  {q:'Na responsabilidade compartilhada, o cliente é responsável por…',a:['Segurança física do datacenter','Patches do host','Criptografia de dados e senhas','Energia e refrigeração'],c:2,e:'AWS cuida do físico; cliente cuida dos dados.'},
+  {q:'Para escolher região você deve priorizar…',a:['Menor preço sempre','Menor latência e requisitos legais','Maior distância do cliente','Ter muitas AZs apenas'],c:1,e:'Latência + compliance.'},
+
+  // Compute/Serverless
+  {q:'Lambda cobra por…',a:['instância/hora','invocação e duração','IPs públicos','GB-mês'],c:1,e:'Serverless pay-per-use.'},
+  {q:'Auto Scaling é usado para…',a:['cache','escalar EC2 automaticamente','DNS','auditoria'],c:1,e:'Aumenta/reduz instâncias.'},
+
+  // Rede
+  {q:'Security Group é…',a:['stateless','stateful','apenas saída','apenas entrada'],c:1,e:'Stateful.'},
+  {q:'Para dar internet à subnet privada usa-se…',a:['IGW direto','NAT Gateway/Instance + rota','CloudFront','S3'],c:1,e:'Privada sai por NAT.'},
+
+  // Armazenamento/CDN
+  {q:'Armazenamento de objetos:',a:['S3','EBS','EFS','FSx'],c:0,e:'S3.'},
+  {q:'Classe S3 para dados raramente acessados:',a:['Standard','Standard-IA','EFS','EBS'],c:1,e:'IA.'},
+  {q:'CDN gerenciada da AWS:',a:['CloudFront','Route 53','Global Accelerator','Direct Connect'],c:0,e:'CloudFront.'},
+
+  // BD
+  {q:'Banco NoSQL gerenciado:',a:['RDS','DynamoDB','Redshift','Neptune'],c:1,e:'DynamoDB.'},
+  {q:'Data Warehouse gerenciado:',a:['RDS','ElastiCache','Redshift','DocumentDB'],c:2,e:'Redshift.'},
+
+  // Integração
+  {q:'Fila de mensagens (desacoplamento):',a:['SNS','SQS','Kinesis','SES'],c:1,e:'SQS é fila.'},
+  {q:'Pub/Sub (notificações):',a:['SNS','SQS','Kinesis','SES'],c:0,e:'SNS.'},
+  {q:'Orquestração de tarefas:',a:['Step Functions','Config','Inspector','X-Ray'],c:0,e:'Step Functions.'},
+
+  // Governança/Monitoramento
+  {q:'Auditoria de chamadas API:',a:['CloudWatch','CloudTrail','Athena','Config'],c:1,e:'CloudTrail.'},
+  {q:'Métricas/Logs/Alarmes:',a:['CloudTrail','CloudWatch','X-Ray','Inspector'],c:1,e:'CloudWatch.'},
+  {q:'Conformidade e mudanças de configuração:',a:['Config','GuardDuty','Macie','Trusted Advisor'],c:0,e:'AWS Config.'},
+  {q:'Recomendações de boas práticas:',a:['Shield','Trusted Advisor','WAF','GuardDuty'],c:1,e:'Custos, segurança, performance.'},
+
+  // Segurança
+  {q:'Política IAM define…',a:['Tamanho de VPC','Quem pode fazer o quê','Preço do EC2','Classe S3'],c:1,e:'Autorização.'},
+  {q:'Proteção contra DDoS:',a:['WAF','Shield','Macie','Config'],c:1,e:'AWS Shield.'},
+  {q:'Gerenciar chaves de criptografia:',a:['KMS','CloudHSM','Secrets Manager','S3'],c:0,e:'KMS.'},
+  {q:'WAF protege contra…',a:['Ataques web (OWASP)','Falta de AZ','Custo alto','DDoS volumétrico'],c:0,e:'Regras para camadas 7.'},
+  {q:'GuardDuty serve para…',a:['Auditar mudanças','Detectar ameaças/anomalias','Calcular preço','Gerir senhas'],c:1,e:'Ameaças com análise de logs.'},
+
+  // Billing
+  {q:'Ferramenta para prever custos:',a:['Budgets','Cost Explorer','Pricing Calculator','Billing Console'],c:2,e:'Pricing Calculator estima custos.'},
+  {q:'Alertas de orçamento:',a:['Budgets','GuardDuty','Macie','Config'],c:0,e:'AWS Budgets.'},
+
+  // CFN & IaC
+  {q:'CloudFormation é…',a:['CDN','IaC','Banco de dados','Monitoramento'],c:1,e:'Infra como código.'},
+  {q:'Detectar divergência entre template e recursos:',a:['Change Sets','Drift Detection','Inspector','CloudTrail'],c:1,e:'Drift Detection.'},
+
+  // Extra/Edge
+  {q:'Consulta SQL em dados no S3:',a:['Athena','EMR','Redshift','Glue'],c:0,e:'Athena.'},
+  {q:'ETL serverless:',a:['Glue','Athena','EMR','Kinesis'],c:0,e:'AWS Glue.'},
+  {q:'Streams em tempo real:',a:['SQS','Kinesis','SNS','Batch'],c:1,e:'Kinesis.'},
+  {q:'Hospedar site estático barato:',a:['EC2','S3 (+CloudFront)','EKS','RDS'],c:1,e:'S3 + CloudFront.'},
+  {q:'Backend HTTP serverless:',a:['Lambda + API Gateway','EC2 + ELB','CloudFront','S3 puro'],c:0,e:'API Gateway com Lambda.'},
+  {q:'VPC é…',a:['Banco','Rede virtual privada','Servidor web','CDN'],c:1,e:'VPC.'},
+  {q:'EBS é…',a:['Objetos','Blocos p/ EC2','Filesystem em rede','Mensagem'],c:1,e:'EBS (volume em bloco).'},
+  {q:'EFS é…',a:['Rede de borda','Sistema de arquivos NFS gerenciado','Fila','Banco colunares'],c:1,e:'EFS.'},
+  {q:'Aurora é…',a:['NoSQL','Relacional compatível e otimizado','DW','Mensageria'],c:1,e:'Aurora.'},
+  {q:'Trusted Advisor foco em…',a:['Pipelines','Boas práticas/custos','Logs','Builds'],c:1,e:'Recomendações gerais.'},
+  {q:'Route 53 é…',a:['DNS gerenciado','Firewall','CDN','ETL'],c:0,e:'DNS.'},
+  {q:'IAM Role é…',a:['Usuário humano','Identidade assumida por serviço','Banco','AZ'],c:1,e:'Role é assumida por serviço/entidade.'}
+];
+
+/* ========= RENDER ========= */
+const content = document.getElementById("content");
+const menu = document.getElementById("menu");
+
+function renderMenu(){
+  MODS.forEach(m=>{
+    const b=document.createElement("button");
+    b.textContent=m.titulo.split("—")[0];
+    b.onclick=()=>show(m.id);
+    menu.appendChild(b);
+  });
+  const sim=document.createElement("button"); sim.textContent="Simulado CLF-C02"; sim.onclick=()=>show("exam");
+  menu.appendChild(sim);
+  const entrega=document.createElement("button"); entrega.textContent="Entrega & GitHub"; entrega.onclick=()=>show("entrega");
+  menu.appendChild(entrega);
+}
+renderMenu();
+
+function show(id){
+  content.innerHTML="";
+  if(id==="exam"){ renderExam(); return; }
+  if(id==="entrega"){ renderEntrega(); return; }
+  const m = MODS.find(x=>x.id===id) || MODS[0];
+  const left=document.createElement("div"); left.className="card";
+  left.innerHTML = `<h1>${m.titulo}</h1>` + m.texto.map(p=>`<p>${p}</p>`).join("") +
+    `<hr class="sep"><h2>Mini-quiz do módulo</h2><div id="q_${m.id}"></div><button class="btn" onclick="gradeMod('${m.id}')">Enviar</button> <span id="s_${m.id}" class="score"></span>`;
+  const right=document.createElement("aside"); right.className="card";
+  right.innerHTML = `<h2>Como isso cai na CLF-C02</h2>
+  <ul class="clean">
+    <li>Entenda o <b>conceito</b> do serviço e o <b>quando usar</b>.</li>
+    <li>Compare serviços parecidos (ex.: S3 x EBS x EFS; EC2 x Lambda).</li>
+    <li>Fique atenta a <b>palavras-chave</b>: gerenciado, evento, IaC, CDN, escalabilidade, orçamento.</li>
+  </ul>
+  <hr class="sep"/>
+  <h2>Dica</h2><p><small class="muted">Errou? Leia a explicação após enviar.</small></p>`;
+  content.appendChild(left); content.appendChild(right);
+  // render mini-quiz
+  const qdiv=document.getElementById(`q_${m.id}`);
+  m.quiz.forEach((item,idx)=>{
+    const d=document.createElement("div"); d.className="quiz-item";
+    d.innerHTML = `<div><b>${idx+1}.</b> ${item.q}</div>` +
+      item.a.map((opt,i)=>`<label style="display:block;margin:6px 0"><input type="radio" name="${m.id}_${idx}" value="${i}"> ${opt}</label>`).join("") +
+      `<div id="exp_${m.id}_${idx}" class="hide"><small class="muted">Explicação: ${item.e}</small></div>`;
+    qdiv.appendChild(d);
+  });
+}
+show("intro");
+
+// mini-quiz grade
+function gradeMod(id){
+  const m = MODS.find(x=>x.id===id);
+  let correct=0;
+  m.quiz.forEach((item,idx)=>{
+    const sel=document.querySelector(`input[name="${id}_${idx}"]:checked`);
+    if(sel && Number(sel.value)===item.c) correct++;
+    document.getElementById(`exp_${id}_${idx}`).classList.remove("hide");
+  });
+  const pct=Math.round(correct/m.quiz.length*100);
+  document.getElementById(`s_${id}`).innerHTML=`<span class="pill">Acertos: <b>${correct}</b>/${m.quiz.length} — ${pct}%</span>`;
+}
+
+/* ========= EXAM ========= */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a; }
+
+function renderExam(){
+  const left=document.createElement("div"); left.className="card";
+  left.innerHTML = `<h1>Simulado CLF-C02 — 30 questões (aleatórias)</h1>
+    <p>Gera 30 questões do banco (38+). Responda e clique <b>Enviar</b> para ver acertos e explicações.</p>
+    <div class="section"><button class="btn" id="startBtn">Iniciar</button> <button class="btn alt" id="resetBtn">Resetar</button></div>
+    <div id="examBox"></div><div id="examScore" class="score"></div>`;
+  const right=document.createElement("aside"); right.className="card";
+  right.innerHTML = `<h2>Dicas de prova</h2>
+    <ul class="clean">
+      <li>Elimine alternativas impossíveis.</li>
+      <li>Procure <b>palavras-chave</b>: gerenciado, evento, IaC, CDN, HA/DR.</li>
+      <li>Leia a <b>explicação</b> após enviar para fixar.</li>
+    </ul>`;
+  content.appendChild(left); content.appendChild(right);
+
+  const examBox=document.getElementById("examBox");
+  let SAMPLE=[];
+  document.getElementById("startBtn").onclick=()=>{
+    examBox.innerHTML=""; document.getElementById("examScore").innerHTML="";
+    SAMPLE = shuffle([...BANK]).slice(0,30).map((q,i)=>({...q,id:i}));
+    SAMPLE.forEach((item,idx)=>{
+      const d=document.createElement("div"); d.className="quiz-item";
+      d.innerHTML = `<div><b>${idx+1}.</b> ${item.q}</div>` +
+        item.a.map((opt,i)=>`<label style="display:block;margin:6px 0"><input type="radio" name="ex_${idx}" value="${i}"> ${opt}</label>`).join("") +
+        `<div id="exp_ex_${idx}" class="hide"><small class="muted">Explicação: ${item.e}</small></div>`;
+      examBox.appendChild(d);
+    });
+    const btn=document.createElement("button"); btn.className="btn"; btn.textContent="Enviar"; btn.onclick=()=>{
+      let ok=0; SAMPLE.forEach((item,idx)=>{
+        const sel=document.querySelector(`input[name="ex_${idx}"]:checked`);
+        if(sel && Number(sel.value)===item.c) ok++;
+        document.getElementById(`exp_ex_${idx}`).classList.remove("hide");
+      });
+      const pct=Math.round(ok/SAMPLE.length*100);
+      const nivel = pct>=85? "Profissional" : pct>=70? "Intermediário" : "Aprendiz";
+      document.getElementById("examScore").innerHTML = `<span class="pill">Acertos: <b>${ok}</b>/${SAMPLE.length} — ${pct}% (${nivel})</span>`;
+    };
+    examBox.appendChild(btn);
+  };
+  document.getElementById("resetBtn").onclick=()=>{ examBox.innerHTML=""; document.getElementById("examScore").innerHTML=""; };
+}
+
+/* ========= ENTREGA ========= */
+function renderEntrega(){
+  const left=document.createElement("div"); left.className="card";
+  left.innerHTML = `<h1>Entrega & GitHub</h1>
+  <ol class="clean">
+    <li>Crie um repositório público (ex.: <code>bootcamp-aws-Santander-Code-Girls</code>).</li>
+    <li>Coloque este arquivo <code>index.html</code> na raiz.</li>
+    <li>Faça commit e push.</li>
+    <li>Ative o <b>GitHub Pages</b>: Settings → Pages → Branch <b>main</b> / Folder <b>/(root)</b>.</li>
+    <li>Use a URL pública para a entrega (ex.: <code>https://SEUUSUARIO.github.io/REPO/</code>).</li>
+  </ol>
+  <hr class="sep">
+  <h2>Dicas finais</h2>
+  <ul class="clean">
+    <li>Tire prints das abas e do resultado do simulado.</li>
+    <li>No README do repositório, descreva seus aprendizados por módulo.</li>
+  </ul>`;
+  const right=document.createElement("aside"); right.className="card";
+  right.innerHTML = `<h2>Checklist da CLF-C02</h2>
+  <ul class="clean">
+    <li>Conceitos de nuvem, regiões/AZs, responsabilidade compartilhada.</li>
+    <li>EC2/ELB/Auto Scaling; Lambda e integrações.</li>
+    <li>S3/EBS/EFS; CloudFront; classes de armazenamento.</li>
+    <li>RDS/Aurora/DynamoDB/Redshift.</li>
+    <li>VPC, subnets, NAT, SG x NACL.</li>
+    <li>CloudWatch, CloudTrail, Config, Trusted Advisor.</li>
+    <li>IAM, KMS, WAF, Shield, GuardDuty.</li>
+    <li>CloudFormation, CodePipeline e Billing (Budgets/Calculator).</li>
+  </ul>`;
+  content.appendChild(left); content.appendChild(right);
+}
+</script>
+</body>
+</html>
